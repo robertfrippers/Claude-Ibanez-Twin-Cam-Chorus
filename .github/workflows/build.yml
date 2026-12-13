@@ -1,0 +1,28 @@
+name: Build Windows plugin
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 3
+
+      - name: Package
+        shell: bash
+        run: |
+          cd build/TwinCam_artefacts/Release
+          cmake -E tar cf "$GITHUB_WORKSPACE/TwinCamChorus-Windows.zip" --format=zip Standalone VST3
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TwinCamChorus-Windows
+          path: TwinCamChorus-Windows.zip
